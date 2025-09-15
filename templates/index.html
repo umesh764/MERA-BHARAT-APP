@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>मम भारतः लघ्वन्वेषणम्</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <style>
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #1a1a1a;
+            font-family: sans-serif;
+        }
+
+        .logout-link a {
+            color: white;
+            background-color: #d9534f;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        .logout-link a:hover {
+            background-color: #c9302c;
+        }
+
+        .welcome-text, .clock {
+            font-weight: bold;
+            font-size: 1.2rem;
+            background: linear-gradient(to right, #FF9933, #007BFF, #138808);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .clock span {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Header -->
+        <header>
+            <img src="{{ url_for('static', filename='tiranga_chakra.jpeg') }}" alt="Tiranga Chakra" class="icon left" />
+            <h1>अन्वेषण यंत्रम्</h1>
+            <img src="{{ url_for('static', filename='flag.jpeg') }}" alt="Tiranga Flag" class="icon right" />
+        </header>
+
+        <!-- Welcome + Logout + Clock -->
+        {% if username %}
+        <div class="user-info">
+            <div class="welcome-text">Welcome, {{ username }}!</div>
+            <div class="clock">Watch: <span id="clock">--:--:--</span></div>
+            <div class="logout-link"><a href="{{ url_for('logout') }}">Logout</a></div>
+        </div>
+        {% else %}
+        <div style="margin: 10px 0;"><a href="{{ url_for('login') }}">Login</a></div>
+        {% endif %}
+
+        <!-- Search Form -->
+        <form method="POST" class="search-form">
+            <input type="text" name="query" placeholder="Search..." value="{{ query }}" />
+            <button type="submit">Search</button>
+        </form>
+
+
+        <!-- Search Results -->
+        {% if results %}
+        <div class="results">
+            <h2>Results:</h2>
+            <ul>
+                {% for title, url in results %}
+                <li>
+                    <a href="{{ url }}" target="_blank" rel="noopener noreferrer" title="Visit {{ title }}">
+                        🔗 {{ title }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% elif query %}
+        <div class="results no-results">
+            <h2>No results found for "{{ query }}"</h2>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Live Clock Script -->
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const clockElement = document.getElementById('clock');
+            if (clockElement) {
+                clockElement.textContent = timeString;
+            }
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
